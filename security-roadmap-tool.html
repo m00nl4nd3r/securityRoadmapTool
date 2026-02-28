@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Roadmap Builder - MDR Customer Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #e9ecef;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .timeline-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .timeline-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .timeline-card h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .initiative-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .initiative-item input {
+            margin-bottom: 8px;
+        }
+
+        .add-button,
+        .generate-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .add-button:hover,
+        .generate-button:hover {
+            background: #5568d3;
+        }
+
+        .generate-button {
+            background: #28a745;
+            padding: 16px 40px;
+            font-size: 1.2em;
+            display: block;
+            margin: 40px auto;
+        }
+
+        .generate-button:hover {
+            background: #218838;
+        }
+
+        .roadmap-output {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #667eea;
+        }
+
+        .roadmap-output.visible {
+            display: block;
+        }
+
+        .roadmap-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .roadmap-header h2 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        /* Section Styling */
+        .print-section {
+            margin-bottom: 40px;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .section-icon {
+            font-size: 2.5em;
+            line-height: 1;
+        }
+
+        .section-header h3 {
+            color: #1e3c72;
+            font-size: 1.8em;
+            margin: 0;
+        }
+
+        /* Executive Summary */
+        .executive-summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 35px;
+            border-radius: 16px;
+            border: 2px solid #e0e0e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .info-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .info-section-title {
+            color: #1e3c72;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .info-text {
+            color: #555;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Timeline Elements */
+        .timeline-header,
+        .timeline-footer {
+            position: relative;
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .timeline-line {
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .timeline-marker {
+            display: inline-block;
+            background: white;
+            padding: 0 20px;
+            position: relative;
+            top: -14px;
+        }
+
+        .timeline-marker span {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .timeline-connector {
+            text-align: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .connector-line {
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto;
+        }
+
+        .connector-dot {
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border-radius: 50%;
+            margin: -8px auto 0;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Timeline Sections */
+        .timeline-section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .timeline-section.short-term {
+            border-left: 6px solid #667eea;
+        }
+
+        .timeline-section.long-term {
+            border-left: 6px solid #764ba2;
+        }
+
+        .timeline-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .short-term-badge {
+            background: linear-gradient(135deg, #667eea 0%, #5568d3 100%);
+        }
+
+        .long-term-badge {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .badge-icon {
+            font-size: 2.5em;
+            line-height: 1;
+        }
+
+        .badge-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .badge-subtitle {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .section-description {
+            color: #666;
+            font-size: 1.05em;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        /* Initiatives */
+        .initiatives-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .initiative-row {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .initiative-row.even {
+            background: #f8f9fa;
+        }
+
+        .initiative-row.odd {
+            background: white;
+        }
+
+        .initiative-row:hover {
+            background: #e9ecef;
+        }
+
+        .initiative-bullet {
+            margin-right: 15px;
+        }
+
+        .bullet-dot {
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .bullet-dot::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            top: -4px;
+            left: -4px;
+            opacity: 0.3;
+        }
+
+        .initiative-content {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .initiative-text {
+            color: #2c3e50;
+            font-size: 1.05em;
+            line-height: 1.5;
+        }
+
+        /* Priority Badges */
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.75em;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .priority-high {
+            background: #fee;
+            color: #c00;
+            border: 2px solid #c00;
+        }
+
+        .priority-medium {
+            background: #fffbea;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        /* MDR Recommendations */
+        .mdr-recommendations {
+            background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+            padding: 35px;
+            border-radius: 16px;
+            border: 2px solid #ffc107;
+            border-left: 6px solid #ffc107;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.15);
+        }
+
+        .recommendation-text {
+            color: #856404;
+            line-height: 1.8;
+            font-size: 1.05em;
+            margin-bottom: 25px;
+        }
+
+        .recommendation-highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .highlight-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #ffc107;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .highlight-item strong {
+            color: #856404;
+            font-size: 1.05em;
+        }
+
+        .highlight-item span {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        /* Next Steps */
+        .next-steps {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 35px;
+            border-radius: 16px;
+            border: 2px solid #1e3c72;
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.1);
+        }
+
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .step-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content strong {
+            color: #1e3c72;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .step-content p {
+            color: #666;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .timeline-visual {
+            margin: 30px 0;
+        }
+
+        .timeline-item {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .timeline-item h4 {
+            color: #1e3c72;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .timeline-item ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .timeline-item li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .timeline-item li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .priority-high {
+            background: #dc3545;
+            color: white;
+        }
+
+        .priority-medium {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .priority-low {
+            background: #28a745;
+            color: white;
+        }
+
+        .export-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .export-button {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: background 0.3s;
+        }
+
+        .export-button:hover {
+            background: #2a5298;
+        }
+
+        @media print {
+            @page {
+                size: letter;
+                margin: 0.6in 0.75in;
+            }
+            
+            body {
+                background: white !important;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+                max-width: 100%;
+            }
+            
+            .content > *:not(.roadmap-output) {
+                display: none !important;
+            }
+            
+            .export-buttons {
+                display: none !important;
+            }
+            
+            .roadmap-output {
+                padding: 0;
+                background: white;
+                border: none;
+                margin: 0;
+                display: block !important;
+            }
+            
+            /* Header */
+            .roadmap-header {
+                background: #1e3c72 !important;
+                color: white !important;
+                padding: 25px;
+                margin: 0 0 25px 0;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                text-align: center;
+                border-radius: 0;
+            }
+            
+            .roadmap-header h2 {
+                color: white !important;
+                font-size: 1.8em;
+                margin: 0 0 5px 0;
+            }
+            
+            .roadmap-header p {
+                color: white !important;
+                margin: 0;
+                font-size: 0.95em;
+            }
+            
+            /* All sections */
+            .print-section {
+                page-break-before: auto;
+                page-break-after: auto;
+                page-break-inside: avoid;
+                margin-bottom: 20px;
+                background: white;
+            }
+            
+            .section-header {
+                page-break-after: avoid;
+                margin-bottom: 15px;
+            }
+            
+            .section-icon {
+                font-size: 1.8em;
+            }
+            
+            .section-header h3 {
+                font-size: 1.4em;
+                color: #1e3c72 !important;
+            }
+            
+            /* Executive Summary */
+            .executive-summary {
+                background: white !important;
+                padding: 25px;
+                border: 2px solid #1e3c72;
+                border-radius: 8px;
+                box-shadow: none;
+            }
+            
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+                page-break-inside: avoid;
+            }
+            
+            .info-label {
+                color: #667eea !important;
+                font-size: 0.8em;
+            }
+            
+            .info-value {
+                color: #2c3e50 !important;
+                font-size: 1em;
+            }
+            
+            .info-section {
+                page-break-inside: avoid;
+                margin-top: 15px;
+                padding-top: 12px;
+            }
+            
+            .info-section-title {
+                color: #1e3c72 !important;
+                font-size: 1em;
+            }
+            
+            .info-text {
+                color: #555 !important;
+                line-height: 1.5;
+            }
+            
+            /* Timeline Elements */
+            .timeline-header,
+            .timeline-footer {
+                page-break-inside: avoid;
+                margin: 20px 0;
+            }
+            
+            .timeline-line {
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                height: 3px;
+            }
+            
+            .timeline-marker span {
+                background: #667eea !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 6px 16px;
+                font-size: 0.8em;
+            }
+            
+            .timeline-connector {
+                display: none;
+            }
+            
+            /* Timeline Sections */
+            .timeline-section {
+                background: white !important;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: none;
+                border: 2px solid #e0e0e0;
+                page-break-inside: avoid;
+            }
+            
+            .timeline-section.short-term {
+                border-left: 5px solid #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .timeline-section.long-term {
+                border-left: 5px solid #764ba2 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .timeline-badge {
+                background: #667eea !important;
+                padding: 15px;
+                margin-bottom: 15px;
+                border-radius: 8px;
+                page-break-after: avoid;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .short-term-badge {
+                background: #667eea !important;
+            }
+            
+            .long-term-badge {
+                background: #764ba2 !important;
+            }
+            
+            .badge-icon {
+                font-size: 2em;
+            }
+            
+            .badge-title {
+                color: white !important;
+                font-size: 1.2em;
+            }
+            
+            .badge-subtitle {
+                color: white !important;
+                opacity: 0.9;
+                font-size: 0.85em;
+            }
+            
+            .section-description {
+                color: #666 !important;
+                font-size: 0.95em;
+                page-break-after: avoid;
+                margin-bottom: 15px;
+            }
+            
+            /* Initiatives */
+            .initiatives-container {
+                gap: 0;
+            }
+            
+            .initiative-row {
+                padding: 12px 15px;
+                page-break-inside: avoid;
+                border-radius: 0;
+            }
+            
+            .initiative-row.even {
+                background: #f8f9fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .initiative-row.odd {
+                background: white !important;
+            }
+            
+            .initiative-row:hover {
+                background: inherit;
+            }
+            
+            .bullet-dot {
+                width: 10px;
+                height: 10px;
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .bullet-dot::after {
+                display: none;
+            }
+            
+            .initiative-text {
+                color: #2c3e50 !important;
+                font-size: 0.95em;
+                line-height: 1.4;
+            }
+            
+            /* Priority Badges */
+            .priority-badge {
+                padding: 4px 10px;
+                font-size: 0.7em;
+                border-radius: 12px;
+            }
+            
+            .priority-high {
+                background: #fee !important;
+                color: #c00 !important;
+                border: 1px solid #c00 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .priority-medium {
+                background: #fffbea !important;
+                color: #856404 !important;
+                border: 1px solid #ffc107 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .priority-low {
+                background: #e8f5e9 !important;
+                color: #2e7d32 !important;
+                border: 1px solid #4caf50 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            /* MDR Recommendations */
+            .mdr-recommendations {
+                background: #fffbea !important;
+                padding: 25px;
+                border: 2px solid #ffc107;
+                border-left: 5px solid #ffc107;
+                border-radius: 8px;
+                box-shadow: none;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .recommendation-text {
+                color: #856404 !important;
+                line-height: 1.6;
+                font-size: 0.95em;
+            }
+            
+            .recommendation-highlights {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                page-break-inside: avoid;
+            }
+            
+            .highlight-item {
+                background: white !important;
+                padding: 12px;
+                border-radius: 6px;
+                border-left: 3px solid #ffc107;
+                page-break-inside: avoid;
+            }
+            
+            .highlight-item strong {
+                color: #856404 !important;
+                font-size: 0.9em;
+            }
+            
+            .highlight-item span {
+                color: #666 !important;
+                font-size: 0.85em;
+            }
+            
+            /* Next Steps */
+            .next-steps {
+                background: white !important;
+                padding: 25px;
+                border: 2px solid #1e3c72;
+                border-radius: 8px;
+                box-shadow: none;
+            }
+            
+            .steps-container {
+                gap: 12px;
+            }
+            
+            .step-item {
+                padding: 12px 15px;
+                background: white !important;
+                border-radius: 6px;
+                border-left: 3px solid #667eea;
+                page-break-inside: avoid;
+                box-shadow: none;
+            }
+            
+            .step-item:hover {
+                transform: none;
+                box-shadow: none;
+            }
+            
+            .step-number {
+                width: 32px;
+                height: 32px;
+                background: #667eea !important;
+                color: white !important;
+                font-size: 1em;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .step-content strong {
+                color: #1e3c72 !important;
+                font-size: 1em;
+            }
+            
+            .step-content p {
+                color: #666 !important;
+                line-height: 1.5;
+                font-size: 0.9em;
+            }
+            
+            /* Force color printing */
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            /* Page break control */
+            h3 {
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+            
+            p {
+                orphans: 2;
+                widows: 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .timeline-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Security Roadmap Builder</h1>
+            <p>Create Your Strategic Security Plan with MDR Insights</p>
+        </div>
+
+        <div class="content">
+            <!-- Company Information -->
+            <div class="section">
+                <h2 class="section-title">Company Information</h2>
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName" placeholder="Enter your company name">
+                </div>
+                <div class="form-group">
+                    <label for="industry">Industry</label>
+                    <select id="industry">
+                        <option value="">Select Industry</option>
+                        <option value="Financial Services">Financial Services</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Education">Education</option>
+                        <option value="Government">Government</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="companySize">Company Size</label>
+                    <select id="companySize">
+                        <option value="">Select Size</option>
+                        <option value="1-50">1-50 employees</option>
+                        <option value="51-200">51-200 employees</option>
+                        <option value="201-1000">201-1000 employees</option>
+                        <option value="1001-5000">1001-5000 employees</option>
+                        <option value="5000+">5000+ employees</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Current Security Posture -->
+            <div class="section">
+                <h2 class="section-title">Current Security Posture Assessment</h2>
+                <div class="form-group">
+                    <label>What security controls do you currently have in place?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="firewall" value="Firewall/Network Security">
+                            <label for="firewall">Firewall/Network Security</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="edr" value="EDR/Antivirus">
+                            <label for="edr">EDR/Antivirus</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="siem" value="SIEM/Log Management">
+                            <label for="siem">SIEM/Log Management</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="iam" value="Identity & Access Management">
+                            <label for="iam">Identity & Access Management</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="mfa" value="Multi-Factor Authentication">
+                            <label for="mfa">Multi-Factor Authentication</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="emailSec" value="Email Security">
+                            <label for="emailSec">Email Security</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="backups" value="Backup & Recovery">
+                            <label for="backups">Backup & Recovery</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="training" value="Security Awareness Training">
+                            <label for="training">Security Awareness Training</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="vuln" value="Vulnerability Management">
+                            <label for="vuln">Vulnerability Management</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="incidentResponse" value="Incident Response Plan">
+                            <label for="incidentResponse">Incident Response Plan</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="securityChallenges">What are your biggest security challenges?</label>
+                    <textarea id="securityChallenges" placeholder="Describe your current security challenges and pain points..."></textarea>
+                </div>
+            </div>
+
+            <!-- Compliance Requirements -->
+            <div class="section">
+                <h2 class="section-title">Compliance & Regulatory Requirements</h2>
+                <div class="form-group">
+                    <label>Which compliance frameworks apply to your organization?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pci" value="PCI DSS">
+                            <label for="pci">PCI DSS</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="hipaa" value="HIPAA">
+                            <label for="hipaa">HIPAA</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="gdpr" value="GDPR">
+                            <label for="gdpr">GDPR</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sox" value="SOX">
+                            <label for="sox">SOX</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="nist" value="NIST CSF">
+                            <label for="nist">NIST CSF</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="iso27001" value="ISO 27001">
+                            <label for="iso27001">ISO 27001</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="cmmc" value="CMMC">
+                            <label for="cmmc">CMMC</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="ccpa" value="CCPA">
+                            <label for="ccpa">CCPA</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Goals -->
+            <div class="section">
+                <h2 class="section-title">Security Goals & Priorities</h2>
+                <div class="form-group">
+                    <label>What are your primary security objectives?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalPrevent" value="Prevent data breaches">
+                            <label for="goalPrevent">Prevent data breaches</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalDetect" value="Improve threat detection">
+                            <label for="goalDetect">Improve threat detection</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalResponse" value="Faster incident response">
+                            <label for="goalResponse">Faster incident response</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalCompliance" value="Achieve compliance">
+                            <label for="goalCompliance">Achieve compliance</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalVisibility" value="Better security visibility">
+                            <label for="goalVisibility">Better security visibility</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalAutomation" value="Automate security processes">
+                            <label for="goalAutomation">Automate security processes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalRansomware" value="Ransomware protection">
+                            <label for="goalRansomware">Ransomware protection</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="goalZeroTrust" value="Implement Zero Trust">
+                            <label for="goalZeroTrust">Implement Zero Trust</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="budget">Estimated Annual Security Budget</label>
+                    <select id="budget">
+                        <option value="">Select Budget Range</option>
+                        <option value="Under $50K">Under $50K</option>
+                        <option value="$50K-$100K">$50K-$100K</option>
+                        <option value="$100K-$250K">$100K-$250K</option>
+                        <option value="$250K-$500K">$250K-$500K</option>
+                        <option value="$500K-$1M">$500K-$1M</option>
+                        <option value="$1M+">$1M+</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Custom Initiatives -->
+            <div class="section">
+                <h2 class="section-title">Additional Security Initiatives</h2>
+                <p style="margin-bottom: 20px; color: #666;">Add any specific security projects or initiatives you want to include in your roadmap.</p>
+                
+                <div class="timeline-section">
+                    <div class="timeline-card">
+                        <h3>Short-Term (0-6 Months)</h3>
+                        <div id="shortTermInitiatives">
+                            <div class="initiative-item">
+                                <input type="text" placeholder="Initiative name" class="short-term-name">
+                                <select class="short-term-priority">
+                                    <option value="high">High Priority</option>
+                                    <option value="medium">Medium Priority</option>
+                                    <option value="low">Low Priority</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="add-button" onclick="addInitiative('short')">+ Add Initiative</button>
+                    </div>
+                    
+                    <div class="timeline-card">
+                        <h3>Long-Term (6-18 Months)</h3>
+                        <div id="longTermInitiatives">
+                            <div class="initiative-item">
+                                <input type="text" placeholder="Initiative name" class="long-term-name">
+                                <select class="long-term-priority">
+                                    <option value="high">High Priority</option>
+                                    <option value="medium">Medium Priority</option>
+                                    <option value="low">Low Priority</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="add-button" onclick="addInitiative('long')">+ Add Initiative</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="generate-button" onclick="generateRoadmap()">🚀 Generate Security Roadmap</button>
+
+            <!-- Roadmap Output -->
+            <div id="roadmapOutput" class="roadmap-output">
+                <div class="roadmap-header">
+                    <h2>Your Security Roadmap</h2>
+                    <p id="generatedDate"></p>
+                </div>
+                <div id="roadmapContent"></div>
+                <div class="export-buttons">
+                    <button class="export-button" onclick="window.print()">🖨️ Print Roadmap</button>
+                    <button class="export-button" onclick="exportToHTML()">💾 Export as HTML</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addInitiative(term) {
+            const container = term === 'short' ? 'shortTermInitiatives' : 'longTermInitiatives';
+            const className = term === 'short' ? 'short-term' : 'long-term';
+            
+            const initiativeHTML = `
+                <div class="initiative-item">
+                    <input type="text" placeholder="Initiative name" class="${className}-name">
+                    <select class="${className}-priority">
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                </div>
+            `;
+            
+            document.getElementById(container).insertAdjacentHTML('beforeend', initiativeHTML);
+        }
+
+        function generateRoadmap() {
+            // Collect form data
+            const companyName = document.getElementById('companyName').value || 'Your Organization';
+            const industry = document.getElementById('industry').value;
+            const companySize = document.getElementById('companySize').value;
+            const securityChallenges = document.getElementById('securityChallenges').value;
+            const budget = document.getElementById('budget').value;
+
+            // Collect current controls
+            const currentControls = [];
+            document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked').forEach(cb => {
+                if (['firewall', 'edr', 'siem', 'iam', 'mfa', 'emailSec', 'backups', 'training', 'vuln', 'incidentResponse'].includes(cb.id)) {
+                    currentControls.push(cb.value);
+                }
+            });
+
+            // Collect compliance frameworks
+            const compliance = [];
+            document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked').forEach(cb => {
+                if (['pci', 'hipaa', 'gdpr', 'sox', 'nist', 'iso27001', 'cmmc', 'ccpa'].includes(cb.id)) {
+                    compliance.push(cb.value);
+                }
+            });
+
+            // Collect security goals
+            const goals = [];
+            document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked').forEach(cb => {
+                if (cb.id.startsWith('goal')) {
+                    goals.push(cb.value);
+                }
+            });
+
+            // Collect custom initiatives
+            const shortTermCustom = [];
+            document.querySelectorAll('.short-term-name').forEach((input, index) => {
+                if (input.value.trim()) {
+                    const priority = document.querySelectorAll('.short-term-priority')[index].value;
+                    shortTermCustom.push({ name: input.value, priority });
+                }
+            });
+
+            const longTermCustom = [];
+            document.querySelectorAll('.long-term-name').forEach((input, index) => {
+                if (input.value.trim()) {
+                    const priority = document.querySelectorAll('.long-term-priority')[index].value;
+                    longTermCustom.push({ name: input.value, priority });
+                }
+            });
+
+            // Generate recommendations
+            const shortTerm = generateShortTermRecommendations(currentControls, goals, compliance);
+            const longTerm = generateLongTermRecommendations(currentControls, goals, compliance);
+
+            // Combine with custom initiatives
+            const allShortTerm = [...shortTerm, ...shortTermCustom];
+            const allLongTerm = [...longTerm, ...longTermCustom];
+
+            // Split initiatives into smaller chunks for better page breaks
+            const shortTermChunks = chunkArray(allShortTerm, 6);
+            const longTermChunks = chunkArray(allLongTerm, 6);
+
+            // Build roadmap HTML with beautiful timeline design
+            let roadmapHTML = `
+                <!-- Executive Summary -->
+                <div class="print-section executive-summary">
+                    <div class="section-header">
+                        <div class="section-icon">📊</div>
+                        <h3>Executive Summary</h3>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Organization</span>
+                            <span class="info-value">${companyName}</span>
+                        </div>
+                        ${industry ? `
+                        <div class="info-item">
+                            <span class="info-label">Industry</span>
+                            <span class="info-value">${industry}</span>
+                        </div>` : ''}
+                        ${companySize ? `
+                        <div class="info-item">
+                            <span class="info-label">Company Size</span>
+                            <span class="info-value">${companySize}</span>
+                        </div>` : ''}
+                        ${budget ? `
+                        <div class="info-item">
+                            <span class="info-label">Annual Security Budget</span>
+                            <span class="info-value">${budget}</span>
+                        </div>` : ''}
+                        ${compliance.length > 0 ? `
+                        <div class="info-item full-width">
+                            <span class="info-label">Compliance Requirements</span>
+                            <span class="info-value">${compliance.join(', ')}</span>
+                        </div>` : ''}
+                    </div>
+                    ${securityChallenges ? `
+                    <div class="info-section">
+                        <strong class="info-section-title">🎯 Key Challenges</strong>
+                        <p class="info-text">${securityChallenges}</p>
+                    </div>` : ''}
+                    ${goals.length > 0 ? `
+                    <div class="info-section">
+                        <strong class="info-section-title">🚀 Security Objectives</strong>
+                        <p class="info-text">${goals.join(' • ')}</p>
+                    </div>` : ''}
+                </div>
+
+                <!-- Timeline Header -->
+                <div class="timeline-header">
+                    <div class="timeline-line"></div>
+                    <div class="timeline-marker start-marker">
+                        <span>START</span>
+                    </div>
+                </div>
+
+                <!-- Short-Term Section -->
+                ${shortTermChunks.map((chunk, chunkIndex) => `
+                    <div class="print-section timeline-section short-term">
+                        ${chunkIndex === 0 ? `
+                        <div class="timeline-badge short-term-badge">
+                            <div class="badge-icon">⚡</div>
+                            <div class="badge-content">
+                                <div class="badge-title">Short-Term Priorities</div>
+                                <div class="badge-subtitle">0-6 Months</div>
+                            </div>
+                        </div>
+                        <div class="section-description">Quick wins and critical security gaps to address immediately</div>
+                        ` : ''}
+                        <div class="initiatives-container">
+                            ${chunk.map((item, index) => `
+                                <div class="initiative-row ${index % 2 === 0 ? 'even' : 'odd'}">
+                                    <div class="initiative-bullet">
+                                        <div class="bullet-dot"></div>
+                                    </div>
+                                    <div class="initiative-content">
+                                        <span class="initiative-text">${item.name}</span>
+                                        <span class="priority-badge priority-${item.priority}">
+                                            ${item.priority === 'high' ? '🔴' : item.priority === 'medium' ? '🟡' : '🟢'} ${item.priority.toUpperCase()}
+                                        </span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+
+                <!-- Timeline Connector -->
+                <div class="timeline-connector">
+                    <div class="connector-line"></div>
+                    <div class="connector-dot"></div>
+                </div>
+
+                <!-- Long-Term Section -->
+                ${longTermChunks.map((chunk, chunkIndex) => `
+                    <div class="print-section timeline-section long-term">
+                        ${chunkIndex === 0 ? `
+                        <div class="timeline-badge long-term-badge">
+                            <div class="badge-icon">🎯</div>
+                            <div class="badge-content">
+                                <div class="badge-title">Long-Term Strategic Initiatives</div>
+                                <div class="badge-subtitle">6-18 Months</div>
+                            </div>
+                        </div>
+                        <div class="section-description">Build comprehensive security capabilities and mature your program</div>
+                        ` : ''}
+                        <div class="initiatives-container">
+                            ${chunk.map((item, index) => `
+                                <div class="initiative-row ${index % 2 === 0 ? 'even' : 'odd'}">
+                                    <div class="initiative-bullet">
+                                        <div class="bullet-dot"></div>
+                                    </div>
+                                    <div class="initiative-content">
+                                        <span class="initiative-text">${item.name}</span>
+                                        <span class="priority-badge priority-${item.priority}">
+                                            ${item.priority === 'high' ? '🔴' : item.priority === 'medium' ? '🟡' : '🟢'} ${item.priority.toUpperCase()}
+                                        </span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+
+                <!-- Timeline Footer -->
+                <div class="timeline-footer">
+                    <div class="timeline-line"></div>
+                    <div class="timeline-marker end-marker">
+                        <span>SUCCESS</span>
+                    </div>
+                </div>
+
+                <!-- MDR Recommendations -->
+                <div class="print-section mdr-recommendations">
+                    <div class="section-header">
+                        <div class="section-icon">💡</div>
+                        <h3>MDR Partnership Recommendations</h3>
+                    </div>
+                    <p class="recommendation-text">
+                        Based on your current security posture and strategic objectives, we recommend prioritizing 
+                        detection and response capabilities as a foundation for your security program. Consider 
+                        augmenting your security team with 24/7 monitoring, threat hunting, and incident response 
+                        expertise through your MDR partnership.
+                    </p>
+                    <div class="recommendation-highlights">
+                        <div class="highlight-item">
+                            <strong>🔍 Continuous Monitoring</strong>
+                            <span>24/7 threat detection and response</span>
+                        </div>
+                        <div class="highlight-item">
+                            <strong>🎓 Expert Guidance</strong>
+                            <span>Security architecture consultation</span>
+                        </div>
+                        <div class="highlight-item">
+                            <strong>📈 Regular Reviews</strong>
+                            <span>Quarterly security assessments</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Steps -->
+                <div class="print-section next-steps">
+                    <div class="section-header">
+                        <div class="section-icon">✅</div>
+                        <h3>Next Steps</h3>
+                    </div>
+                    <div class="steps-container">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <strong>Review and Validate</strong>
+                                <p>Present this roadmap to stakeholders and gather feedback</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <strong>Assign Ownership</strong>
+                                <p>Designate responsible parties for each initiative</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <strong>Define Success Metrics</strong>
+                                <p>Establish measurable KPIs for tracking progress</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <strong>Schedule Reviews</strong>
+                                <p>Set up quarterly roadmap review sessions</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <strong>Coordinate with MDR</strong>
+                                <p>Align with your provider for implementation support</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('roadmapContent').innerHTML = roadmapHTML;
+            
+            // Update the header with customer name
+            const roadmapHeaderElement = document.querySelector('#roadmapOutput .roadmap-header h2');
+            if (roadmapHeaderElement) {
+                roadmapHeaderElement.textContent = `Security Roadmap - ${companyName}`;
+            }
+            
+            document.getElementById('generatedDate').textContent = `Generated on ${new Date().toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            })}`;
+            
+            // Update page title for print filename
+            const safeFileName = companyName.replace(/[^a-z0-9]/gi, '-').toLowerCase();
+            document.title = `Security-Roadmap-${safeFileName}-${new Date().toISOString().split('T')[0]}`;
+            
+            document.getElementById('roadmapOutput').classList.add('visible');
+            document.getElementById('roadmapOutput').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Helper function to chunk arrays
+        function chunkArray(array, size) {
+            const chunks = [];
+            for (let i = 0; i < array.length; i += size) {
+                chunks.push(array.slice(i, i + size));
+            }
+            return chunks;
+        }
+
+        function generateShortTermRecommendations(controls, goals, compliance) {
+            const recommendations = [];
+
+            // MFA is critical
+            if (!controls.includes('Multi-Factor Authentication')) {
+                recommendations.push({ name: 'Deploy Multi-Factor Authentication (MFA) across all critical systems', priority: 'high' });
+            }
+
+            // EDR/Endpoint protection
+            if (!controls.includes('EDR/Antivirus')) {
+                recommendations.push({ name: 'Implement Endpoint Detection and Response (EDR) solution', priority: 'high' });
+            }
+
+            // Email security
+            if (!controls.includes('Email Security')) {
+                recommendations.push({ name: 'Deploy advanced email security with anti-phishing capabilities', priority: 'high' });
+            }
+
+            // Security awareness
+            if (!controls.includes('Security Awareness Training')) {
+                recommendations.push({ name: 'Launch security awareness training program for all employees', priority: 'medium' });
+            }
+
+            // Incident response
+            if (!controls.includes('Incident Response Plan')) {
+                recommendations.push({ name: 'Develop and document Incident Response Plan', priority: 'high' });
+            }
+
+            // Vulnerability management
+            if (!controls.includes('Vulnerability Management')) {
+                recommendations.push({ name: 'Establish vulnerability scanning and patch management process', priority: 'medium' });
+            }
+
+            // Backup and recovery
+            if (!controls.includes('Backup & Recovery')) {
+                recommendations.push({ name: 'Implement automated backup solution with offsite/cloud storage', priority: 'high' });
+            }
+
+            // Goal-based recommendations
+            if (goals.includes('Prevent data breaches')) {
+                recommendations.push({ name: 'Conduct data discovery and classification exercise', priority: 'medium' });
+            }
+
+            if (goals.includes('Faster incident response')) {
+                recommendations.push({ name: 'Establish 24/7 security monitoring with MDR partnership', priority: 'high' });
+            }
+
+            // Compliance-based
+            if (compliance.length > 0) {
+                recommendations.push({ name: `Complete gap assessment for ${compliance[0]} compliance`, priority: 'high' });
+            }
+
+            // Always include some fundamental items
+            recommendations.push({ name: 'Conduct comprehensive security risk assessment', priority: 'high' });
+            recommendations.push({ name: 'Review and update access control policies', priority: 'medium' });
+            recommendations.push({ name: 'Implement security logging and monitoring baselines', priority: 'medium' });
+
+            return recommendations.slice(0, 10); // Limit to top 10
+        }
+
+        function generateLongTermRecommendations(controls, goals, compliance) {
+            const recommendations = [];
+
+            // SIEM/Log management
+            if (!controls.includes('SIEM/Log Management')) {
+                recommendations.push({ name: 'Deploy Security Information and Event Management (SIEM) platform', priority: 'high' });
+            }
+
+            // IAM
+            if (!controls.includes('Identity & Access Management')) {
+                recommendations.push({ name: 'Implement comprehensive Identity and Access Management (IAM) solution', priority: 'medium' });
+            }
+
+            // Zero Trust
+            if (goals.includes('Implement Zero Trust')) {
+                recommendations.push({ name: 'Develop Zero Trust Architecture roadmap and begin implementation', priority: 'high' });
+            }
+
+            // Automation
+            if (goals.includes('Automate security processes')) {
+                recommendations.push({ name: 'Implement Security Orchestration, Automation and Response (SOAR)', priority: 'medium' });
+            }
+
+            // Advanced capabilities
+            recommendations.push({ name: 'Establish threat intelligence program and integration', priority: 'medium' });
+            recommendations.push({ name: 'Deploy User and Entity Behavior Analytics (UEBA)', priority: 'low' });
+            recommendations.push({ name: 'Implement cloud security posture management (CSPM)', priority: 'medium' });
+            recommendations.push({ name: 'Develop security metrics and KPI dashboard', priority: 'low' });
+            recommendations.push({ name: 'Establish red team/purple team exercise program', priority: 'low' });
+            recommendations.push({ name: 'Implement data loss prevention (DLP) solution', priority: 'medium' });
+
+            // Compliance
+            if (compliance.length > 1) {
+                recommendations.push({ name: 'Achieve compliance certifications for all applicable frameworks', priority: 'high' });
+            }
+
+            // Maturity building
+            recommendations.push({ name: 'Develop security architecture and engineering function', priority: 'medium' });
+            recommendations.push({ name: 'Establish formal change management with security review', priority: 'low' });
+            recommendations.push({ name: 'Implement continuous security validation and testing program', priority: 'medium' });
+
+            return recommendations.slice(0, 12); // Limit to top 12
+        }
+
+        function exportToHTML() {
+            const roadmapContent = document.getElementById('roadmapContent').innerHTML;
+            const companyName = document.getElementById('companyName').value || 'Organization';
+            const generatedDate = document.getElementById('generatedDate').textContent;
+            
+            // Create a safe filename from company name
+            const safeFileName = companyName.replace(/[^a-z0-9]/gi, '-').toLowerCase();
+            
+            const fullHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Roadmap - ${companyName}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: #f5f5f5; padding: 40px 20px; line-height: 1.6; }
+        .roadmap-output { max-width: 1200px; margin: 0 auto; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+        .roadmap-header { text-align: center; margin-bottom: 40px; padding-bottom: 30px; border-bottom: 3px solid #667eea; }
+        .roadmap-header h2 { color: #1e3c72; font-size: 2.5em; margin-bottom: 10px; }
+        .roadmap-header p { color: #666; font-size: 1.1em; }
+        .print-section { margin-bottom: 50px; }
+        .section-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .section-icon { font-size: 2.5em; line-height: 1; }
+        .section-header h3 { color: #1e3c72; font-size: 1.8em; margin: 0; }
+        .executive-summary { background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%); padding: 35px; border-radius: 16px; border: 2px solid #e0e0e0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .info-item { display: flex; flex-direction: column; gap: 5px; }
+        .info-item.full-width { grid-column: 1 / -1; }
+        .info-label { font-weight: 600; color: #667eea; font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-value { color: #2c3e50; font-size: 1.1em; }
+        .info-section { margin-top: 25px; padding-top: 20px; border-top: 2px solid #e0e0e0; }
+        .info-section-title { color: #1e3c72; font-size: 1.1em; display: block; margin-bottom: 10px; }
+        .info-text { color: #555; line-height: 1.7; margin: 0; }
+        .timeline-header, .timeline-footer { position: relative; margin: 50px 0; text-align: center; }
+        .timeline-line { height: 4px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); border-radius: 2px; }
+        .timeline-marker { display: inline-block; background: white; padding: 0 20px; position: relative; top: -14px; }
+        .timeline-marker span { display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 20px; border-radius: 20px; font-weight: 700; font-size: 0.9em; letter-spacing: 1px; }
+        .timeline-connector { text-align: center; margin: 50px 0; position: relative; }
+        .connector-line { width: 2px; height: 60px; background: linear-gradient(180deg, #667eea 0%, #764ba2 100%); margin: 0 auto; }
+        .connector-dot { width: 16px; height: 16px; background: #667eea; border-radius: 50%; margin: -8px auto 0; box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2); }
+        .timeline-section { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); position: relative; margin-bottom: 30px; }
+        .timeline-section.short-term { border-left: 6px solid #667eea; }
+        .timeline-section.long-term { border-left: 6px solid #764ba2; }
+        .timeline-badge { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; color: white; }
+        .short-term-badge { background: linear-gradient(135deg, #667eea 0%, #5568d3 100%); }
+        .long-term-badge { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); }
+        .badge-icon { font-size: 2.5em; line-height: 1; }
+        .badge-title { font-size: 1.4em; font-weight: 700; margin-bottom: 5px; }
+        .badge-subtitle { font-size: 0.95em; opacity: 0.9; }
+        .section-description { color: #666; font-size: 1.05em; margin-bottom: 25px; font-style: italic; }
+        .initiatives-container { display: flex; flex-direction: column; gap: 2px; }
+        .initiative-row { display: flex; align-items: center; padding: 16px 20px; border-radius: 8px; transition: background 0.2s; }
+        .initiative-row.even { background: #f8f9fa; }
+        .initiative-row.odd { background: white; }
+        .initiative-row:hover { background: #e9ecef; }
+        .initiative-bullet { margin-right: 15px; }
+        .bullet-dot { width: 12px; height: 12px; background: #667eea; border-radius: 50%; position: relative; }
+        .bullet-dot::after { content: ''; position: absolute; width: 20px; height: 20px; border: 2px solid #667eea; border-radius: 50%; top: -4px; left: -4px; opacity: 0.3; }
+        .initiative-content { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+        .initiative-text { color: #2c3e50; font-size: 1.05em; line-height: 1.5; }
+        .priority-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.75em; letter-spacing: 0.5px; white-space: nowrap; }
+        .priority-high { background: #fee; color: #c00; border: 2px solid #c00; }
+        .priority-medium { background: #fffbea; color: #856404; border: 2px solid #ffc107; }
+        .priority-low { background: #e8f5e9; color: #2e7d32; border: 2px solid #4caf50; }
+        .mdr-recommendations { background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%); padding: 35px; border-radius: 16px; border: 2px solid #ffc107; border-left: 6px solid #ffc107; box-shadow: 0 4px 12px rgba(255, 193, 7, 0.15); }
+        .recommendation-text { color: #856404; line-height: 1.8; font-size: 1.05em; margin-bottom: 25px; }
+        .recommendation-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 25px; }
+        .highlight-item { background: white; padding: 20px; border-radius: 12px; border-left: 4px solid #ffc107; display: flex; flex-direction: column; gap: 8px; }
+        .highlight-item strong { color: #856404; font-size: 1.05em; }
+        .highlight-item span { color: #666; font-size: 0.95em; }
+        .next-steps { background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%); padding: 35px; border-radius: 16px; border: 2px solid #1e3c72; box-shadow: 0 4px 12px rgba(30, 60, 114, 0.1); }
+        .steps-container { display: flex; flex-direction: column; gap: 20px; margin-top: 20px; }
+        .step-item { display: flex; align-items: flex-start; gap: 20px; padding: 20px; background: white; border-radius: 12px; border-left: 4px solid #667eea; transition: transform 0.2s, box-shadow 0.2s; }
+        .step-item:hover { transform: translateX(5px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15); }
+        .step-number { flex-shrink: 0; width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2em; }
+        .step-content { flex: 1; }
+        .step-content strong { color: #1e3c72; font-size: 1.1em; display: block; margin-bottom: 5px; }
+        .step-content p { color: #666; margin: 0; line-height: 1.6; }
+        @media print {
+            @page { size: letter; margin: 0.6in 0.75in; }
+            body { background: white !important; padding: 0; margin: 0; }
+            .roadmap-output { box-shadow: none; padding: 20px; max-width: 100%; }
+            .roadmap-header { page-break-after: avoid; }
+            .print-section { page-break-before: auto; page-break-after: auto; page-break-inside: avoid; margin-bottom: 20px; background: white; }
+            .section-header { page-break-after: avoid; margin-bottom: 15px; }
+            .section-icon { font-size: 1.8em; }
+            .section-header h3 { font-size: 1.4em; color: #1e3c72 !important; }
+            .executive-summary { background: white !important; padding: 25px; border: 2px solid #1e3c72; border-radius: 8px; box-shadow: none; }
+            .info-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; page-break-inside: avoid; }
+            .info-label { color: #667eea !important; font-size: 0.8em; }
+            .info-value { color: #2c3e50 !important; font-size: 1em; }
+            .info-section { page-break-inside: avoid; margin-top: 15px; padding-top: 12px; }
+            .info-section-title { color: #1e3c72 !important; font-size: 1em; }
+            .info-text { color: #555 !important; line-height: 1.5; }
+            .timeline-header, .timeline-footer { page-break-inside: avoid; margin: 20px 0; }
+            .timeline-line { background: #667eea !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; height: 3px; }
+            .timeline-marker span { background: #667eea !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 6px 16px; font-size: 0.8em; }
+            .timeline-connector { display: none; }
+            .timeline-section { background: white !important; padding: 20px; border-radius: 8px; box-shadow: none; border: 2px solid #e0e0e0; page-break-inside: avoid; }
+            .timeline-section.short-term { border-left: 5px solid #667eea !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .timeline-section.long-term { border-left: 5px solid #764ba2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .timeline-badge { background: #667eea !important; padding: 15px; margin-bottom: 15px; border-radius: 8px; page-break-after: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .short-term-badge { background: #667eea !important; }
+            .long-term-badge { background: #764ba2 !important; }
+            .badge-icon { font-size: 2em; }
+            .badge-title { color: white !important; font-size: 1.2em; }
+            .badge-subtitle { color: white !important; opacity: 0.9; font-size: 0.85em; }
+            .section-description { color: #666 !important; font-size: 0.95em; page-break-after: avoid; margin-bottom: 15px; }
+            .initiatives-container { gap: 0; }
+            .initiative-row { padding: 12px 15px; page-break-inside: avoid; border-radius: 0; }
+            .initiative-row.even { background: #f8f9fa !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .initiative-row.odd { background: white !important; }
+            .initiative-row:hover { background: inherit; }
+            .bullet-dot { width: 10px; height: 10px; background: #667eea !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .bullet-dot::after { display: none; }
+            .initiative-text { color: #2c3e50 !important; font-size: 0.95em; line-height: 1.4; }
+            .priority-badge { padding: 4px 10px; font-size: 0.7em; border-radius: 12px; }
+            .priority-high { background: #fee !important; color: #c00 !important; border: 1px solid #c00 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .priority-medium { background: #fffbea !important; color: #856404 !important; border: 1px solid #ffc107 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .priority-low { background: #e8f5e9 !important; color: #2e7d32 !important; border: 1px solid #4caf50 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .mdr-recommendations { background: #fffbea !important; padding: 25px; border: 2px solid #ffc107; border-left: 5px solid #ffc107; border-radius: 8px; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .recommendation-text { color: #856404 !important; line-height: 1.6; font-size: 0.95em; }
+            .recommendation-highlights { grid-template-columns: repeat(3, 1fr); gap: 12px; page-break-inside: avoid; }
+            .highlight-item { background: white !important; padding: 12px; border-radius: 6px; border-left: 3px solid #ffc107; page-break-inside: avoid; }
+            .highlight-item strong { color: #856404 !important; font-size: 0.9em; }
+            .highlight-item span { color: #666 !important; font-size: 0.85em; }
+            .next-steps { background: white !important; padding: 25px; border: 2px solid #1e3c72; border-radius: 8px; box-shadow: none; }
+            .steps-container { gap: 12px; }
+            .step-item { padding: 12px 15px; background: white !important; border-radius: 6px; border-left: 3px solid #667eea; page-break-inside: avoid; box-shadow: none; }
+            .step-item:hover { transform: none; box-shadow: none; }
+            .step-number { width: 32px; height: 32px; background: #667eea !important; color: white !important; font-size: 1em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .step-content strong { color: #1e3c72 !important; font-size: 1em; }
+            .step-content p { color: #666 !important; line-height: 1.5; font-size: 0.9em; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            h3 { page-break-after: avoid; page-break-inside: avoid; }
+            p { orphans: 2; widows: 2; }
+        }
+        @media (max-width: 768px) {
+            .roadmap-output { padding: 20px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .recommendation-highlights { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="roadmap-output">
+        <div class="roadmap-header">
+            <h2>Security Roadmap - ${companyName}</h2>
+            <p>${generatedDate}</p>
+        </div>
+        <div id="roadmapContent">
+            ${roadmapContent}
+        </div>
+    </div>
+</body>
+</html>`;
+
+            const blob = new Blob([fullHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `security-roadmap-${safeFileName}-${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
